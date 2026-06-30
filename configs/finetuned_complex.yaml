@@ -1,0 +1,23 @@
+# Fine-tuned: the QLoRA judge (merged Q4_K_M GGUF). This Ollama build cannot serve the qwen3.5
+# arch, so the model is served by llama.cpp `llama-server` (OpenAI-compatible) — start it with
+#   bash finetuning/serve_finetuned.sh
+# run_all_thesis.sh checks the endpoint and skips this config gracefully until it is up.
+name: finetuned_complex
+strategy: finetuned
+backend: openai                  # serve via llama-server (not Ollama); see base_url
+base_url: http://localhost:8000/v1
+model: slm-council-ft            # QLoRA-fine-tuned judge (qwen3.5:9b + merged LoRA, Q4_K_M)
+temperature: 0.1
+seed: 0
+items:
+  - data/items/complex_all.jsonl
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+# Modell-Last-Optionen (GPU-Tuning; harmlos ohne GPU)
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096          # max output tokens; Qwen3.5 generates up to 40K without this cap
+think: false               # disable extended thinking (Qwen3 reasoning mode) — keeps token budget for JSON output and halves generation time

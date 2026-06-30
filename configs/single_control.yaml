@@ -1,0 +1,18 @@
+# Contamination test: single on the brand-new control set (drone swarm + automotive braking).
+# Same prompt/settings as single_thesis; only the item set differs. Compare to single_thesis numbers.
+name: single_control
+strategy: single
+model: qwen3.5:9b
+temperature: 0.1
+seed: 0
+items:
+  - data/items/control_all.jsonl
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096
+think: false

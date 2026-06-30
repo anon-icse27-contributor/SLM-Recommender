@@ -1,0 +1,12 @@
+# GPU override. Use together with the base file:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d ollama
+#
+# `gpus: all` maps to `docker run --gpus all`, which on Docker Desktop (WSL2) mounts the WSL
+# CUDA driver libs so Ollama can offload to the GPU; on native Linux it uses the
+# nvidia-container-toolkit. OLLAMA_KEEP_ALIVE=-1 keeps the model resident so a single good
+# GPU load is reused (avoids flaky per-load GPU re-discovery under WSL2 GPU-PV).
+services:
+  ollama:
+    gpus: all
+    environment:
+      OLLAMA_KEEP_ALIVE: "-1"

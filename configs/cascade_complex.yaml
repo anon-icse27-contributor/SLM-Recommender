@@ -1,0 +1,21 @@
+# Hybrid cascade on the harder out-of-corpus "complex" set, where the council pays off most:
+# escalating only the items single is unsure about recovers full council quality at near-single cost.
+name: cascade_complex
+strategy: cascade
+model: qwen3.5:9b
+temperature: 0.1
+seed: 0
+items:
+  - data/items/complex_all.jsonl   # complex: harder queries on drone-swarm + braking-assistant models
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+extra:
+  escalate_to: round_robin
+  escalate_below: 1.0
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096
+think: false

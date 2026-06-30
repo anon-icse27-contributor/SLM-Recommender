@@ -1,0 +1,20 @@
+# Hybrid cascade on the out-of-corpus "control" set (unseen models, thesis-shaped queries).
+name: cascade_control
+strategy: cascade
+model: qwen3.5:9b
+temperature: 0.1
+seed: 0
+items:
+  - data/items/control_all.jsonl   # control: unseen drone-swarm + braking-assistant models
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+extra:
+  escalate_to: round_robin
+  escalate_below: 1.0
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096
+think: false

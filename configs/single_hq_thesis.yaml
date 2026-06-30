@@ -1,0 +1,21 @@
+# Non-fine-tuned baseline at HIGHER precision (less quantization) — control for the
+# quantization effect: same base SLM as `single`, but Q8_0 (≈lossless) instead of Q4_K_M.
+# Served natively by Ollama (its library ships the higher-quant tags). Pull once:
+#   ollama pull qwen3.5:9b-q8_0
+name: single_hq_thesis     # file name carries _thesis_ so the metrics glob picks it up
+strategy: single_hq        # distinct metrics key (vs `single`) — isolates the quantization effect
+model: qwen3.5:9b-q8_0      # less quantized than the Q4_K_M base used by `single`
+temperature: 0.1          # low & FIXED across all configs (do not confound RQ-B)
+seed: 0
+items:
+  - data/items/thesis_all.jsonl   # thesis (corrected 2026-06-14): 30 correct + 128 fault-injected, 10 fault classes
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3                # unused by single; kept for a uniform schema
+retries: 1
+# Modell-Last-Optionen (GPU-Tuning; harmlos ohne GPU)
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096
+think: false

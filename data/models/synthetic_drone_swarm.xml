@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_2.dtd'>
+<nta>
+	<declaration>// Smart-Farming-Drohnenschwarm.
+// N Drohnen ueberwachen ein Feld. Der Luftraum ist eine gemeinsame Ressource:
+// hoechstens MAX_AIR Drohnen duerfen gleichzeitig in der Luft sein (Zaehl-Semaphore).
+const int N = 3;            // Anzahl Drohnen im Schwarm
+typedef int[1,N] drone_id;
+const int MAX_AIR = 2;      // hoechstens so viele Drohnen gleichzeitig in der Luft
+int flying = 0;             // aktuell fliegende Drohnen</declaration>
+	<template>
+		<name x="0" y="-40">Drone</name>
+		<parameter>const drone_id dr</parameter>
+		<declaration>clock x;            // lokale Uhr der Drohne
+const int ASCENT = 2;       // Dauer Aufstieg / Abstieg
+const int BATTERY = 8;      // maximale Survey-Dauer (Batteriegrenze)
+const int SURVEY_MIN = 3;   // minimale Survey-Dauer
+const int CHARGE = 5;       // Ladezeit an der Basis</declaration>
+		<location id="id0" x="0" y="0">
+			<name x="-40" y="-34">Idle</name>
+		</location>
+		<location id="id1" x="170" y="-120">
+			<name x="160" y="-154">Ascend</name>
+			<label kind="invariant" x="160" y="-104">x&lt;=ASCENT</label>
+		</location>
+		<location id="id2" x="430" y="-120">
+			<name x="420" y="-154">Survey</name>
+			<label kind="invariant" x="420" y="-104">x&lt;=BATTERY</label>
+		</location>
+		<location id="id3" x="600" y="0">
+			<name x="616" y="-16">Descend</name>
+			<label kind="invariant" x="616" y="8">x&lt;=ASCENT</label>
+		</location>
+		<location id="id4" x="300" y="160">
+			<name x="290" y="176">Charge</name>
+			<label kind="invariant" x="290" y="196">x&lt;=CHARGE</label>
+		</location>
+		<init ref="id0"/>
+		<transition>
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="guard" x="20" y="-80">flying &lt; MAX_AIR</label>
+			<label kind="assignment" x="20" y="-60">flying++, x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id1"/>
+			<target ref="id2"/>
+			<label kind="assignment" x="250" y="-138">x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id2"/>
+			<target ref="id3"/>
+			<label kind="guard" x="520" y="-80">x &gt;= SURVEY_MIN</label>
+			<label kind="assignment" x="520" y="-60">x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id3"/>
+			<target ref="id4"/>
+			<label kind="assignment" x="440" y="100">flying--, x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id4"/>
+			<target ref="id0"/>
+			<label kind="guard" x="120" y="100">x &gt;= CHARGE</label>
+			<label kind="assignment" x="120" y="120">x = 0</label>
+		</transition>
+	</template>
+	<system>// drei Drohnen im Schwarm
+system Drone;</system>
+	<queries>
+		<query>
+			<formula>A[] flying &lt;= 2</formula>
+			<comment>Q1 sicherheit: nie mehr als zwei Drohnen gleichzeitig in der Luft.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; Drone(1).Survey</formula>
+			<comment>Q2 erreichbarkeit: Drohne 1 kann den Survey-Zustand erreichen.</comment>
+		</query>
+		<query>
+			<formula>A[] forall (i : drone_id) (Drone(i).Survey imply Drone(i).x &lt;= 8)</formula>
+			<comment>Q3 begrenzte sicherheit: jede Drohne haelt die Batteriegrenze ein.</comment>
+		</query>
+		<query>
+			<formula>Drone(1).Ascend --&gt; Drone(1).Idle</formula>
+			<comment>Q4 lebendigkeit: nach dem Aufstieg kehrt Drohne 1 in den Ruhezustand zurueck.</comment>
+		</query>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment>Q5 verklemmungsfreiheit.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; (Drone(1).Survey &amp;&amp; Drone(2).Survey)</formula>
+			<comment>Q6 erreichbarkeit: zwei Drohnen koennen gleichzeitig ueberwachen.</comment>
+		</query>
+		<query>
+			<formula>Drone(1).Charge --&gt; Drone(1).Idle</formula>
+			<comment>Q7 lebendigkeit: eine ladende Drohne wird schliesslich wieder einsatzbereit.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; (Drone(1).Survey &amp;&amp; Drone(2).Survey &amp;&amp; Drone(3).Survey)</formula>
+			<comment>Q8 gegenprobe: drei gleichzeitig sollte NICHT moeglich sein (MAX_AIR=2).</comment>
+		</query>
+	</queries>
+</nta>

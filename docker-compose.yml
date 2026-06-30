@@ -1,0 +1,35 @@
+# Simplest functional setup: an Ollama service + our runner.
+# One run:
+#   docker compose run --rm runner python -m council.run --config configs/single_thesis.yaml --eval
+# The eval sets are pre-built and committed; rebuild them on the host with the make build-*-eval
+# targets if you want to regenerate them (deterministic, seeded).
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    # GPU: do NOT uncomment a deploy block here. Use the override file instead:
+    #   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  runner:
+    build: .
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      GIT_COMMIT: ${GIT_COMMIT:-}     # host-injected commit (slim image has no git / no .git)
+    volumes:
+      - ./data:/app/data:ro        # input is read-only during experiments
+      - ./results:/app/results     # writable outputs
+
+volumes:
+  ollama:

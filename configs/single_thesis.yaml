@@ -1,0 +1,19 @@
+# Baseline: one SLM, one prompt, one verdict.
+# One experiment run = one config. This file is copied verbatim into the result JSON.
+name: single_thesis
+strategy: single
+model: qwen3.5:9b
+temperature: 0.1          # low & FIXED across all configs (do not confound RQ-B)
+seed: 0
+items:
+  - data/items/thesis_all.jsonl   # thesis (corrected 2026-06-14): 30 correct + 128 fault-injected, 10 fault classes
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3                # unused by single; kept for a uniform schema
+retries: 1
+# Modell-Last-Optionen (GPU-Tuning; harmlos ohne GPU)
+num_ctx: 40960              # > ollama-Default 4096 → weniger XML-Truncation
+num_gpu: 99                # alle Layer auf GPU erzwingen (Fallback CPU ohne GPU)
+keep_alive: -1             # Modell resident halten (kein flaky GPU-Reload unter WSL2)
+num_predict: 4096          # max output tokens; Qwen3.5 generates up to 40K without this cap
+think: false               # disable extended thinking (Qwen3 reasoning mode) — keeps token budget for JSON output and halves generation time

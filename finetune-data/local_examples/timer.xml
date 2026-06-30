@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+  <declaration>clock x;</declaration>
+  <template>
+    <name>Timer</name>
+    <location id="id0" x="0" y="0"><name x="0" y="-20">idle</name></location>
+    <location id="id1" x="200" y="0"><name x="200" y="-20">done</name></location>
+    <init ref="id0"/>
+    <transition>
+      <source ref="id0"/>
+      <target ref="id1"/>
+      <label kind="guard" x="60" y="-40">x &gt;= 5</label>
+    </transition>
+  </template>
+  <system>Timer P;
+system P;</system>
+  <queries>
+    <query><formula>A[] not deadlock</formula><comment>The model should never deadlock.</comment></query>
+    <query><formula>E&lt;&gt; P.done</formula><comment>The done state should be reachable.</comment></query>
+  </queries>
+</nta>

@@ -1,0 +1,18 @@
+# Round-robin: N independent role-based reviewers vote; majority wins.
+name: round_robin_thesis
+strategy: round_robin
+model: qwen3.5:9b
+temperature: 0.1
+seed: 0
+items:
+  - data/items/thesis_all.jsonl   # thesis (corrected 2026-06-14): 30 correct + 128 fault-injected, 10 fault classes
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+# Modell-Last-Optionen (GPU-Tuning; harmlos ohne GPU)
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096          # max output tokens; Qwen3.5 generates up to 40K without this cap
+think: false               # disable extended thinking (Qwen3 reasoning mode) — keeps token budget for JSON output and halves generation time

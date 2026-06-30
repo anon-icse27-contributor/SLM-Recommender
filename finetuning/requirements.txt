@@ -1,0 +1,21 @@
+# QLoRA fine-tuning stack for the judge SLM.  Install with:  bash finetuning/setup_env.sh
+#
+# IMPORTANT — bleeding-edge dependency chain (discovered empirically 2026-06-05):
+#   Qwen3.5 has model_type "qwen3_5", which exists ONLY in transformers >= 5.x.
+#   transformers 5.x in turn requires:
+#     * torch >= 2.7        (uses torch.float8_e8m0fnu; host had 2.5.1 -> must upgrade)
+#     * Pillow >= 9.1       (PIL.Image.Resampling; host had an ancient Pillow)
+#     * peft / trl from git (PyPI releases don't yet import cleanly under transformers 5.x)
+#   torch >= 2.7 ships cu126/cu128 wheels — confirm it matches your NVIDIA driver/CUDA before
+#   upgrading (a pinned CUDA 12.4 stack ships torch 2.5.x, not 2.7).
+#
+# We do NOT pin torch here (upgrading it is an explicit, environment-specific decision — see
+# finetuning/README.md). Everything else:
+huggingface_hub>=1.0
+datasets>=3.0
+bitsandbytes>=0.45
+accelerate>=1.2
+Pillow>=9.1
+sentencepiece
+transformers>=5.0          # provides qwen3_5; needs torch>=2.7
+# peft + trl: install from git for transformers-5 compatibility (see setup_env.sh)

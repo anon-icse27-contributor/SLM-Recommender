@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Experiment outputs (reproducible from config + seed)
+results/
+
+# Run logs (timestamped; not part of the reproducible artifact)
+logs/
+
+# Fine-tuning exports (regenerable via `make finetune-dataset`, not committed)
+data/finetuning/*.jsonl
+data/finetuning/models/
+# ... EXCEPT the frozen German counterparts: generated once (LLM), committed for reproducibility
+# (re-generating calls the LLM again, non-deterministically). build_finetune_corpus reads it.
+!data/finetuning/nl_paraphrases.jsonl
+
+# Fine-tuning artifacts (large/regenerable; back up outputs/adapter to keep trained weights)
+finetuning/outputs/
+finetuning/llama.cpp/
+
+# Local scratch
+.tmp/
+
+# Source PDFs (not part of the repo; large, external)
+thesis.pdf
+ICSE2027.pdf

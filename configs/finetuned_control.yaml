@@ -1,0 +1,22 @@
+# Fine-tuned QLoRA judge (merged Q4_K_M GGUF) on the contamination-control set.
+# Served by llama.cpp llama-server (OpenAI-compatible); start with: bash finetuning/serve_finetuned.sh
+# Same settings as finetuned_thesis; only the item set differs (control_all instead of thesis_all),
+# so the number fills the fine-tuned x control cell that was previously left out.
+name: finetuned_control
+strategy: finetuned
+backend: openai
+base_url: http://localhost:8000/v1
+model: slm-council-ft
+temperature: 0.1
+seed: 0
+items:
+  - data/items/control_all.jsonl
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3
+retries: 1
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096
+think: false

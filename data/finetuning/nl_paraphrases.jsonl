@@ -1,0 +1,6 @@
+# Frozen German counterparts of the (English) finetune requirements, generated once
+# (2026-06-14) for cross-lingual augmentation. TCTL/model unchanged -> a faithful
+# translation preserves the label. Fuzzy-guarded (token-Jaccard<=0.8) vs eval+holdout.
+{"id": "ftd_monitaal_0027", "requirement_nl_de": "P4. Wenn sich das Getriebe in Position N befindet, ist der Gang nicht in Position 1-5 oder R.", "lang": "de"}
+{"id": "ftd_monitaal_0028", "requirement_nl_de": "P5. Der Gang ist niemals N, wenn das Getriebe im Leerlauf (idle) ist...", "lang": "de"}
+{"id": "ftd_monitaal_0029", "requirement_nl_de": "...tatsächlich ist das Getriebe neutral, wenn der Gang neutral ist.", "lang": "de"}

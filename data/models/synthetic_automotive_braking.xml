@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.1//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_2.dtd'>
+<nta>
+	<declaration>// Notbrems-Assistent (Autonomous Emergency Braking, AEB).
+// Ein Fahrzeug faehrt; erkennt es ein Hindernis, muss es innerhalb der Reaktionszeit
+// in den Bremsvorgang uebergehen und kommt anschliessend zum Stillstand.</declaration>
+	<template>
+		<name x="0" y="-40">Vehicle</name>
+		<declaration>clock x;             // Uhr seit dem letzten Zustandswechsel
+const int REACTION = 2;      // maximale Reaktionszeit nach Hinderniserkennung
+const int BRAKE_MIN = 2;     // minimale Bremsdauer
+const int BRAKE_MAX = 4;     // maximale Bremsdauer</declaration>
+		<location id="id0" x="0" y="0">
+			<name x="-40" y="-34">Cruise</name>
+		</location>
+		<location id="id1" x="220" y="0">
+			<name x="210" y="-34">Detect</name>
+			<label kind="invariant" x="200" y="16">x&lt;=REACTION</label>
+		</location>
+		<location id="id2" x="440" y="0">
+			<name x="430" y="-34">Brake</name>
+			<label kind="invariant" x="420" y="16">x&lt;=BRAKE_MAX</label>
+		</location>
+		<location id="id3" x="440" y="170">
+			<name x="430" y="186">Stop</name>
+		</location>
+		<init ref="id0"/>
+		<transition>
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="assignment" x="40" y="-24">x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id1"/>
+			<target ref="id2"/>
+			<label kind="assignment" x="260" y="-24">x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id2"/>
+			<target ref="id3"/>
+			<label kind="guard" x="456" y="60">x &gt;= BRAKE_MIN</label>
+			<label kind="assignment" x="456" y="100">x = 0</label>
+		</transition>
+		<transition>
+			<source ref="id3"/>
+			<target ref="id0"/>
+			<label kind="assignment" x="160" y="120">x = 0</label>
+		</transition>
+	</template>
+	<system>system Vehicle;</system>
+	<queries>
+		<query>
+			<formula>A[] (Vehicle.Detect imply Vehicle.x &lt;= 2)</formula>
+			<comment>R1 sicherheit: nach Hinderniserkennung reagiert das Fahrzeug innerhalb der Reaktionszeit.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; Vehicle.Stop</formula>
+			<comment>R2 erreichbarkeit: das Fahrzeug kann zum Stillstand kommen.</comment>
+		</query>
+		<query>
+			<formula>Vehicle.Detect --&gt; Vehicle.Stop</formula>
+			<comment>R3 lebendigkeit: wird ein Hindernis erkannt, kommt das Fahrzeug schliesslich zum Stehen.</comment>
+		</query>
+		<query>
+			<formula>A[] (Vehicle.Brake imply Vehicle.x &lt;= 4)</formula>
+			<comment>R4 begrenzte sicherheit: der Bremsvorgang dauert hoechstens vier Zeiteinheiten.</comment>
+		</query>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment>R5 verklemmungsfreiheit.</comment>
+		</query>
+		<query>
+			<formula>Vehicle.Brake --&gt; Vehicle.Stop</formula>
+			<comment>R6 lebendigkeit: ein bremsendes Fahrzeug kommt schliesslich zum Stehen.</comment>
+		</query>
+		<query>
+			<formula>A[] (Vehicle.Detect imply Vehicle.x &lt;= 1)</formula>
+			<comment>R7 gegenprobe: eine zu enge Reaktionszeit (1 statt 2) darf NICHT gelten.</comment>
+		</query>
+	</queries>
+</nta>

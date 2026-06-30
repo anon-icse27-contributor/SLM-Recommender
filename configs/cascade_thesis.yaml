@@ -1,0 +1,24 @@
+# Hybrid cascade (selective escalation): cheap single judge by default, escalate to the
+# round-robin council ONLY when single confidence < escalate_below. The deployable answer to
+# "no configuration wins outright": single's specificity on easy items + council's recall on
+# the hard ones, at a fraction of the council's compute.
+name: cascade_thesis
+strategy: cascade
+model: qwen3.5:9b
+temperature: 0.1          # low & FIXED across all configs (do not confound RQ-B)
+seed: 0
+items:
+  - data/items/thesis_all.jsonl   # thesis: 30 correct + 128 fault-injected, 10 fault classes
+models_dir: data/models
+max_model_xml_bytes: 100000
+n_agents: 3                # used by the round-robin escalator
+retries: 1
+extra:
+  escalate_to: round_robin       # strongest council on hard queries; cascade never escalates to itself
+  escalate_below: 1.0            # escalate whenever the single judge is not maximally certain (parameter-free)
+# Modell-Last-Optionen (GPU-Tuning; harmlos ohne GPU)
+num_ctx: 40960
+num_gpu: 99
+keep_alive: -1
+num_predict: 4096          # max output tokens; Qwen3.5 generates up to 40K without this cap
+think: false               # disable extended thinking (Qwen3 reasoning mode)

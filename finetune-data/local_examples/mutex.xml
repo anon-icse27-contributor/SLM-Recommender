@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+  <declaration>clock x, y;</declaration>
+  <template>
+    <name>Worker</name>
+    <location id="w0" x="0" y="0"><name x="0" y="-20">wait</name></location>
+    <location id="w1" x="160" y="0"><name x="160" y="-20">cs</name><label kind="invariant" x="150" y="20">x &lt;= 10</label></location>
+    <init ref="w0"/>
+    <transition><source ref="w0"/><target ref="w1"/><label kind="guard" x="60" y="-40">x &gt;= 3</label><label kind="assignment" x="60" y="20">x = 0</label></transition>
+    <transition><source ref="w1"/><target ref="w0"/><label kind="guard" x="100" y="70">x &gt;= 1</label></transition>
+  </template>
+  <system>Worker P1;
+Worker P2;
+system P1, P2;</system>
+  <queries>
+    <query><formula>A[] not (P1.cs and P2.cs)</formula><comment>Mutual exclusion.</comment></query>
+    <query><formula>E&lt;&gt; P1.cs</formula><comment>Worker P1 can enter the critical section.</comment></query>
+  </queries>
+</nta>
